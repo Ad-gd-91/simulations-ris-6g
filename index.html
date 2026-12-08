@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Simulations 6G &amp; RIS — Solitons, Classique, THz</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #dbe2ea;
+      --accent: #006e76;
+      --accent-dark: #004f55;
+      --green-bg: #dcfce7;
+      --green-ink: #166534;
+      --blue-bg: #dbeafe;
+      --blue-ink: #1e40af;
+      --amber-bg: #fef3c7;
+      --amber-ink: #92400e;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: linear-gradient(135deg, #0f2942 0%, #006e76 100%);
+      color: #ffffff;
+      padding: 18px 16px 14px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 13px 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: #f0fdfa;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 12px 40px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Filtres */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .filter-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Lecteur vidéo */
+    .player-panel {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .player-panel.visible { display: block; }
+    .player-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .player-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .player-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .close-btn {
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    video {
+      width: 100%;
+      max-height: 70vh;
+      background: #000000;
+      border-radius: 10px;
+      display: block;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .ctrl-btn.speed-active {
+      background: #0f2942;
+      color: #ffffff;
+      border-color: #0f2942;
+    }
+
+    /* Grille de cartes */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card.playing { border: 2px solid var(--accent); }
+    .thumb-wrap {
+      position: relative;
+      background: #e2e8f0;
+      aspect-ratio: 16 / 8;
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .play-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .card-body { padding: 12px; }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-sech { background: var(--green-bg); color: var(--green-ink); }
+    .badge-classique { background: var(--blue-bg); color: var(--blue-ink); }
+    .badge-thz { background: var(--amber-bg); color: var(--amber-ink); }
+    .badge-dim { background: #e2e8f0; color: #1e293b; }
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 4px;
+    }
+    .kpi-val { font-size: 0.92rem; font-weight: 800; color: var(--ink); }
+    .kpi-lbl { font-size: 0.70rem; color: var(--muted); }
+
+    /* Statistiques */
+    .best-banner {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border: 1px solid #86efac;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .stats-img-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .stats-img-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      cursor: zoom-in;
+      display: block;
+    }
+    .zoom-hint {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      font-size: 0.88rem;
+    }
+    th {
+      background: #1f3864;
+      color: #ffffff;
+      padding: 10px 8px;
+      text-align: left;
+      font-weight: 700;
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    tr.rank-1 { background: #ecfdf5; font-weight: 700; }
+    td.num, th.num { text-align: right; }
+
+    /* Lightbox zoom image */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 16px;
+      overflow: auto;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox.visible { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 92vh;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .empty-msg {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Simulations 6G &amp; RIS — Propagation d'ondes</h1>
+    <p>Soliton Sécante Hyperbolique &bull; Onde Classique &bull; Onde THz</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" id="tab-replay" onclick="changerOnglet('replay')">Relecture des simulations</button>
+    <button class="tab-btn" id="tab-stats" onclick="changerOnglet('stats')">Statistiques</button>
+  </nav>
+
+  <main>
+    <!-- ONGLET 1 : RELECTURE -->
+    <section class="section active" id="sec-replay">
+      <div class="filter-bar" id="filtres-replay"></div>
+
+      <div class="player-panel" id="player-panel">
+        <div class="player-head">
+          <div>
+            <h2 class="player-title" id="player-title"></h2>
+            <div class="player-sub" id="player-sub"></div>
+          </div>
+          <button class="close-btn" onclick="fermerLecteur()">Fermer ✕</button>
+        </div>
+        <video id="video-player" controls playsinline preload="metadata"></video>
+        <div class="controls-row">
+          <div class="ctrl-group">
+            <button class="ctrl-btn" onclick="pasImage(-1)">◀ -1 img</button>
+            <button class="ctrl-btn primary" onclick="basculerLecture()">⏯ Lecture / Pause</button>
+            <button class="ctrl-btn" onclick="pasImage(1)">+1 img ▶</button>
+          </div>
+          <div class="ctrl-group" id="speed-btns">
+            <span class="filter-label">Vitesse :</span>
+            <button class="ctrl-btn" data-rate="0.5" onclick="changerVitesse(0.5)">0.5×</button>
+            <button class="ctrl-btn speed-active" data-rate="1" onclick="changerVitesse(1)">1×</button>
+            <button class="ctrl-btn" data-rate="1.5" onclick="changerVitesse(1.5)">1.5×</button>
+            <button class="ctrl-btn" data-rate="2" onclick="changerVitesse(2)">2×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="cards-grid"></div>
+    </section>
+
+    <!-- ONGLET 2 : STATISTIQUES -->
+    <section class="section" id="sec-stats">
+      <div class="filter-bar" id="filtres-stats"></div>
+      <div id="stats-content"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="fermerLightbox()">
+    <button class="lightbox-close" onclick="fermerLightbox()">Fermer ✕</button>
+    <img id="lightbox-img" src="" alt="Graphique agrandi" onclick="event.stopPropagation()" />
+  </div>
+
+  <script>
+    const DATA = {"fps": 12, "distances": [5.0, 20.0], "simulations": [{"nom": "RIS_2D_5m_sech", "code_profil": "sech", "label_court": "Soliton Sécante", "label_page": "Soliton Sécante [2D]", "profil_lisible": "Soliton Sécante Hyperbolique [2D]", "dim": 2, "tag_dim": "2D", "distance_m": 5.0, "nb_ondes": 3, "energie_moy_pct": 98.79, "pic_maintenu_pct": 90.02, "score": 96.16, "video": "videos/RIS_2D_5m_sech.mp4", "thumb": "thumbs/RIS_2D_5m_sech.jpg"}, {"nom": "RIS_3D_5m_sech", "code_profil": "sech", "label_court": "Soliton Sécante", "label_page": "Soliton Sécante [3D]", "profil_lisible": "Soliton Sécante Hyperbolique [3D]", "dim": 3, "tag_dim": "3D", "distance_m": 5.0, "nb_ondes": 3, "energie_moy_pct": 98.38, "pic_maintenu_pct": 92.13, "score": 96.51, "video": "videos/RIS_3D_5m_sech.mp4", "thumb": "thumbs/RIS_3D_5m_sech.jpg"}, {"nom": "RIS_2D_5m_classique", "code_profil": "classique", "label_court": "Onde Classique", "label_page": "Onde Classique [2D]", "profil_lisible": "Onde Classique A·cos(ωt+φ) [2D]", "dim": 2, "tag_dim": "2D", "distance_m": 5.0, "nb_ondes": 3, "energie_moy_pct": 96.66, "pic_maintenu_pct": 34.05, "score": 77.88, "video": "videos/RIS_2D_5m_classique.mp4", "thumb": "thumbs/RIS_2D_5m_classique.jpg"}, {"nom": "RIS_3D_5m_classique", "code_profil": "classique", "label_court": "Onde Classique", "label_page": "Onde Classique [3D]", "profil_lisible": "Onde Classique A·cos(ωt+φ) [3D]", "dim": 3, "tag_dim": "3D", "distance_m": 5.0, "nb_ondes": 3, "energie_moy_pct": 94.24, "pic_maintenu_pct": 18.37, "score": 71.48, "video": "videos/RIS_3D_5m_classique.mp4", "thumb": "thumbs/RIS_3D_5m_classique.jpg"}, {"nom": "RIS_2D_5m_thz", "code_profil": "thz", "label_court": "Onde THz", "label_page": "Onde THz [2D]", "profil_lisible": "Onde THz [2D]", "dim": 2, "tag_dim": "2D", "distance_m": 5.0, "nb_ondes": 3, "energie_moy_pct": 59.06, "pic_maintenu_pct": 37.57, "score": 52.61, "video": "videos/RIS_2D_5m_thz.mp4", "thumb": "thumbs/RIS_2D_5m_thz.jpg"}, {"nom": "RIS_3D_5m_thz", "code_profil": "thz", "label_court": "Onde THz", "label_page": "Onde THz [3D]", "profil_lisible": "Onde THz [3D]", "dim": 3, "tag_dim": "3D", "distance_m": 5.0, "nb_ondes": 3, "energie_moy_pct": 58.65, "pic_maintenu_pct": 25.26, "score": 48.64, "video": "videos/RIS_3D_5m_thz.mp4", "thumb": "thumbs/RIS_3D_5m_thz.jpg"}, {"nom": "RIS_2D_20m_sech", "code_profil": "sech", "label_court": "Soliton Sécante", "label_page": "Soliton Sécante [2D]", "profil_lisible": "Soliton Sécante Hyperbolique [2D]", "dim": 2, "tag_dim": "2D", "distance_m": 20.0, "nb_ondes": 3, "energie_moy_pct": 99.06, "pic_maintenu_pct": 92.27, "score": 97.02, "video": "videos/RIS_2D_20m_sech.mp4", "thumb": "thumbs/RIS_2D_20m_sech.jpg"}, {"nom": "RIS_3D_20m_sech", "code_profil": "sech", "label_court": "Soliton Sécante", "label_page": "Soliton Sécante [3D]", "profil_lisible": "Soliton Sécante Hyperbolique [3D]", "dim": 3, "tag_dim": "3D", "distance_m": 20.0, "nb_ondes": 3, "energie_moy_pct": 97.3, "pic_maintenu_pct": 92.89, "score": 95.98, "video": "videos/RIS_3D_20m_sech.mp4", "thumb": "thumbs/RIS_3D_20m_sech.jpg"}, {"nom": "RIS_2D_20m_classique", "code_profil": "classique", "label_court": "Onde Classique", "label_page": "Onde Classique [2D]", "profil_lisible": "Onde Classique A·cos(ωt+φ) [2D]", "dim": 2, "tag_dim": "2D", "distance_m": 20.0, "nb_ondes": 3, "energie_moy_pct": 48.13, "pic_maintenu_pct": 10.63, "score": 36.88, "video": "videos/RIS_2D_20m_classique.mp4", "thumb": "thumbs/RIS_2D_20m_classique.jpg"}, {"nom": "RIS_3D_20m_classique", "code_profil": "classique", "label_court": "Onde Classique", "label_page": "Onde Classique [3D]", "profil_lisible": "Onde Classique A·cos(ωt+φ) [3D]", "dim": 3, "tag_dim": "3D", "distance_m": 20.0, "nb_ondes": 3, "energie_moy_pct": 22.62, "pic_maintenu_pct": 2.74, "score": 16.66, "video": "videos/RIS_3D_20m_classique.mp4", "thumb": "thumbs/RIS_3D_20m_classique.jpg"}, {"nom": "RIS_2D_20m_thz", "code_profil": "thz", "label_court": "Onde THz", "label_page": "Onde THz [2D]", "profil_lisible": "Onde THz [2D]", "dim": 2, "tag_dim": "2D", "distance_m": 20.0, "nb_ondes": 3, "energie_moy_pct": 7.12, "pic_maintenu_pct": 2.56, "score": 5.75, "video": "videos/RIS_2D_20m_thz.mp4", "thumb": "thumbs/RIS_2D_20m_thz.jpg"}, {"nom": "RIS_3D_20m_thz", "code_profil": "thz", "label_court": "Onde THz", "label_page": "Onde THz [3D]", "profil_lisible": "Onde THz [3D]", "dim": 3, "tag_dim": "3D", "distance_m": 20.0, "nb_ondes": 3, "energie_moy_pct": 3.97, "pic_maintenu_pct": 0.59, "score": 2.96, "video": "videos/RIS_3D_20m_thz.mp4", "thumb": "thumbs/RIS_3D_20m_thz.jpg"}], "pages_stats": {"5": {"distance_m": 5.0, "image": "stats/Comparaison_Modeles_RIS_5m.png", "classement": [{"nom": "RIS_2D_5m_sech", "label_page": "Soliton Sécante [2D]", "profil_lisible": "Soliton Sécante Hyperbolique [2D]", "tag_dim": "2D", "energie_moy_pct": 98.79, "pic_maintenu_pct": 90.02, "score": 96.16}, {"nom": "RIS_3D_5m_sech", "label_page": "Soliton Sécante [3D]", "profil_lisible": "Soliton Sécante Hyperbolique [3D]", "tag_dim": "3D", "energie_moy_pct": 98.38, "pic_maintenu_pct": 92.13, "score": 96.51}, {"nom": "RIS_2D_5m_classique", "label_page": "Onde Classique [2D]", "profil_lisible": "Onde Classique A·cos(ωt+φ) [2D]", "tag_dim": "2D", "energie_moy_pct": 96.66, "pic_maintenu_pct": 34.05, "score": 77.88}, {"nom": "RIS_3D_5m_classique", "label_page": "Onde Classique [3D]", "profil_lisible": "Onde Classique A·cos(ωt+φ) [3D]", "tag_dim": "3D", "energie_moy_pct": 94.24, "pic_maintenu_pct": 18.37, "score": 71.48}, {"nom": "RIS_2D_5m_thz", "label_page": "Onde THz [2D]", "profil_lisible": "Onde THz [2D]", "tag_dim": "2D", "energie_moy_pct": 59.06, "pic_maintenu_pct": 37.57, "score": 52.61}, {"nom": "RIS_3D_5m_thz", "label_page": "Onde THz [3D]", "profil_lisible": "Onde THz [3D]", "tag_dim": "3D", "energie_moy_pct": 58.65, "pic_maintenu_pct": 25.26, "score": 48.64}]}, "20": {"distance_m": 20.0, "image": "stats/Comparaison_Modeles_RIS_20m.png", "classement": [{"nom": "RIS_2D_20m_sech", "label_page": "Soliton Sécante [2D]", "profil_lisible": "Soliton Sécante Hyperbolique [2D]", "tag_dim": "2D", "energie_moy_pct": 99.06, "pic_maintenu_pct": 92.27, "score": 97.02}, {"nom": "RIS_3D_20m_sech", "label_page": "Soliton Sécante [3D]", "profil_lisible": "Soliton Sécante Hyperbolique [3D]", "tag_dim": "3D", "energie_moy_pct": 97.3, "pic_maintenu_pct": 92.89, "score": 95.98}, {"nom": "RIS_2D_20m_classique", "label_page": "Onde Classique [2D]", "profil_lisible": "Onde Classique A·cos(ωt+φ) [2D]", "tag_dim": "2D", "energie_moy_pct": 48.13, "pic_maintenu_pct": 10.63, "score": 36.88}, {"nom": "RIS_3D_20m_classique", "label_page": "Onde Classique [3D]", "profil_lisible": "Onde Classique A·cos(ωt+φ) [3D]", "tag_dim": "3D", "energie_moy_pct": 22.62, "pic_maintenu_pct": 2.74, "score": 16.66}, {"nom": "RIS_2D_20m_thz", "label_page": "Onde THz [2D]", "profil_lisible": "Onde THz [2D]", "tag_dim": "2D", "energie_moy_pct": 7.12, "pic_maintenu_pct": 2.56, "score": 5.75}, {"nom": "RIS_3D_20m_thz", "label_page": "Onde THz [3D]", "profil_lisible": "Onde THz [3D]", "tag_dim": "3D", "energie_moy_pct": 3.97, "pic_maintenu_pct": 0.59, "score": 2.96}]}}};
+    const FPS = DATA.fps || 12;
+
+    let filtreDist = "ALL";
+    let filtreDim = "ALL";
+    let simuCourante = null;
+    let distStatsCourante = DATA.distances.length ? DATA.distances[0] : null;
+
+    function changerOnglet(nom) {
+      document.getElementById("sec-replay").classList.toggle("active", nom === "replay");
+      document.getElementById("sec-stats").classList.toggle("active", nom === "stats");
+      document.getElementById("tab-replay").classList.toggle("active", nom === "replay");
+      document.getElementById("tab-stats").classList.toggle("active", nom === "stats");
+      if (nom !== "replay") {
+        const v = document.getElementById("video-player");
+        if (v && !v.paused) v.pause();
+      }
+    }
+
+    function formaterDist(d) {
+      return Number(d) + " m";
+    }
+
+    function construireFiltresReplay() {
+      const bar = document.getElementById("filtres-replay");
+      let html = '<span class="filter-label">Distance :</span>';
+      html += `<button class="chip ${filtreDist === "ALL" ? "active" : ""}" onclick="setFiltreDist('ALL')">Toutes</button>`;
+      for (const d of DATA.distances) {
+        html += `<button class="chip ${filtreDist === d ? "active" : ""}" onclick="setFiltreDist(${d})">${formaterDist(d)}</button>`;
+      }
+      html += '<span class="filter-label" style="margin-left:8px;">Dimension :</span>';
+      for (const dm of ["ALL", "3D", "2D"]) {
+        const lbl = dm === "ALL" ? "Toutes" : dm;
+        html += `<button class="chip ${filtreDim === dm ? "active" : ""}" onclick="setFiltreDim('${dm}')">${lbl}</button>`;
+      }
+      bar.innerHTML = html;
+    }
+
+    function setFiltreDist(d) {
+      filtreDist = d;
+      construireFiltresReplay();
+      afficherCartes();
+    }
+
+    function setFiltreDim(dm) {
+      filtreDim = dm;
+      construireFiltresReplay();
+      afficherCartes();
+    }
+
+    function afficherCartes() {
+      const grid = document.getElementById("cards-grid");
+      const list = DATA.simulations.filter(s =>
+        (filtreDist === "ALL" || Number(s.distance_m) === Number(filtreDist)) &&
+        (filtreDim === "ALL" || s.tag_dim === filtreDim)
+      );
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty-msg">Aucune simulation pour ce filtre.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(s => `
+        <div class="card ${simuCourante === s.nom ? "playing" : ""}" onclick="ouvrirSimulation('${s.nom}')">
+          <div class="thumb-wrap">
+            ${s.thumb ? `<img src="${s.thumb}" alt="${s.nom}" loading="lazy" />` : ""}
+            <span class="play-badge">▶ Lire (${s.tag_dim})</span>
+          </div>
+          <div class="card-body">
+            <div class="badges">
+              <span class="badge badge-${s.code_profil}">${s.label_court}</span>
+              <span class="badge badge-dim">${s.tag_dim} &bull; ${formaterDist(s.distance_m)}</span>
+            </div>
+            <div class="card-title">${s.nom}</div>
+            <div class="kpis">
+              <div><div class="kpi-val">${s.energie_moy_pct.toFixed(1)}%</div><div class="kpi-lbl">Énergie reçue</div></div>
+              <div><div class="kpi-val">${s.pic_maintenu_pct.toFixed(1)}%</div><div class="kpi-lbl">Maintien pic</div></div>
+              <div><div class="kpi-val">${s.score.toFixed(1)}</div><div class="kpi-lbl">Score /100</div></div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function ouvrirSimulation(nom) {
+      const s = DATA.simulations.find(x => x.nom === nom);
+      if (!s || !s.video) return;
+      simuCourante = nom;
+      const panel = document.getElementById("player-panel");
+      const video = document.getElementById("video-player");
+      document.getElementById("player-title").textContent = `${s.profil_lisible} — Distance RIS : ${formaterDist(s.distance_m)}`;
+      document.getElementById("player-sub").textContent =
+        `Énergie reçue moy. : ${s.energie_moy_pct.toFixed(1)}%  |  Maintien du pic : ${s.pic_maintenu_pct.toFixed(1)}%  |  Score : ${s.score.toFixed(1)}/100`;
+      video.pause();
+      video.src = s.video;
+      if (s.thumb) video.poster = s.thumb;
+      video.load();
+      panel.classList.add("visible");
+      afficherCartes();
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      video.play().catch(() => {});
+    }
+
+    function fermerLecteur() {
+      const video = document.getElementById("video-player");
+      video.pause();
+      document.getElementById("player-panel").classList.remove("visible");
+      simuCourante = null;
+      afficherCartes();
+    }
+
+    function basculerLecture() {
+      const v = document.getElementById("video-player");
+      if (v.paused) v.play(); else v.pause();
+    }
+
+    function pasImage(delta) {
+      const v = document.getElementById("video-player");
+      v.pause();
+      v.currentTime = Math.max(0, Math.min(v.duration || 9999, v.currentTime + delta / FPS));
+    }
+
+    function changerVitesse(rate) {
+      const v = document.getElementById("video-player");
+      v.playbackRate = rate;
+      document.querySelectorAll("#speed-btns .ctrl-btn").forEach(btn => {
+        btn.classList.toggle("speed-active", Number(btn.dataset.rate) === rate);
+      });
+    }
+
+    function construireFiltresStats() {
+      const bar = document.getElementById("filtres-stats");
+      let html = '<span class="filter-label">Page par distance commune :</span>';
+      for (const d of DATA.distances) {
+        html += `<button class="chip ${distStatsCourante === d ? "active" : ""}" onclick="afficherPageStats(${d})">${formaterDist(d)}</button>`;
+      }
+      bar.innerHTML = html;
+    }
+
+    function afficherPageStats(dist) {
+      distStatsCourante = dist;
+      construireFiltresStats();
+      const box = document.getElementById("stats-content");
+      const page = DATA.pages_stats[String(Number(dist))];
+      if (!page) {
+        box.innerHTML = '<div class="empty-msg">Aucune statistique disponible.</div>';
+        return;
+      }
+      const best = page.classement[0];
+      const rows = page.classement.map((r, i) => `
+        <tr class="${i === 0 ? "rank-1" : ""}">
+          <td>#${i + 1}</td>
+          <td>${r.label_page}</td>
+          <td>${r.tag_dim}</td>
+          <td class="num">${r.energie_moy_pct.toFixed(1)}%</td>
+          <td class="num">${r.pic_maintenu_pct.toFixed(1)}%</td>
+          <td class="num">${r.score.toFixed(1)}</td>
+        </tr>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="best-banner">
+          Meilleur choix à ${formaterDist(dist)} : ${best.profil_lisible} —
+          ${best.energie_moy_pct.toFixed(1)}% énergie reçue &bull;
+          ${best.pic_maintenu_pct.toFixed(1)}% maintien du pic &bull;
+          Score ${best.score.toFixed(1)}/100
+        </div>
+        <div class="stats-img-card">
+          <img src="${page.image}" alt="Statistiques ${formaterDist(dist)}" onclick="ouvrirLightbox('${page.image}')" />
+          <div class="zoom-hint">Touchez le graphique pour l'agrandir en plein écran</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rang</th>
+                <th>Profil d'onde</th>
+                <th>Dim</th>
+                <th class="num">Énergie reçue</th>
+                <th class="num">Maintien pic</th>
+                <th class="num">Score /100</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function ouvrirLightbox(src) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox").classList.add("visible");
+    }
+
+    function fermerLightbox() {
+      document.getElementById("lightbox").classList.remove("visible");
+    }
+
+    // Initialisation
+    construireFiltresReplay();
+    afficherCartes();
+    if (distStatsCourante !== null) {
+      afficherPageStats(distStatsCourante);
+    } else {
+      document.getElementById("stats-content").innerHTML = '<div class="empty-msg">Aucune statistique disponible.</div>';
+    }
+  </script>
+</body>
+</html>
